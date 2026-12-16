@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090909"><title>Framewave Offline</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#171717;--muted:#999;--red:#ed2448;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;padding-bottom:88px}
+header{position:sticky;top:0;z-index:4;background:#090909ed;backdrop-filter:blur(14px);padding:17px 18px 13px;border-bottom:1px solid #222}
+.brand{font-size:23px;font-weight:900;letter-spacing:.4px}.brand span{color:var(--red)}.sub{font-size:11px;color:var(--muted);margin-top:5px}
+main{padding:16px;max-width:720px;margin:auto}.welcome{padding:20px;border-radius:19px;background:linear-gradient(135deg,#281018,#151515 70%);border:1px solid #49202b}
+.welcome h1{font-size:20px;margin:0 0 8px}.welcome p{font-size:12px;color:#c7bfc1;line-height:1.9;margin:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+button{border:0;border-radius:13px;padding:14px 10px;font: bold 13px Tahoma;cursor:pointer}
+.primary{background:var(--red);color:#fff}.secondary{background:#252525;color:#fff}
+.tabs{display:flex;gap:8px;margin:18px 0 13px}.tab{flex:1;background:#1a1a1a;color:#aaa;padding:11px 4px}.tab.active{background:#35131d;color:#fff;outline:1px solid #762236}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;background:#151515;color:white;padding:13px;font:13px Tahoma;margin-bottom:12px;outline:none}
+.section-title{font-size:14px;font-weight:bold;margin:18px 2px 12px}.empty{text-align:center;padding:34px 15px;color:var(--muted);font-size:13px;line-height:2;background:#141414;border:1px dashed #333;border-radius:15px}
+.item{display:flex;align-items:center;gap:11px;padding:10px;background:var(--panel);border:1px solid #262626;border-radius:14px;margin-bottom:9px}
+.thumb{width:66px;height:58px;flex-shrink:0;border-radius:10px;background:#292929;display:grid;place-items:center;font-size:24px;overflow:hidden}
+.info{min-width:0;flex:1}.name{font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kind{font-size:10px;color:var(--muted);margin-top:6px}
+.item button{padding:9px 10px;font-size:11px}.play{background:#333;color:white}.remove{background:#32171d;color:#ff9aab}
+.player{background:#171717;border:1px solid #333;border-radius:16px;padding:12px;margin:14px 0}.player video,.player audio{width:100%;max-height:330px}.now{font-size:12px;color:#ddd;margin-bottom:10px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#111e;border-top:1px solid #292929;backdrop-filter:blur(15px);display:flex;justify-content:space-around;padding:12px 6px calc(12px + env(safe-area-inset-bottom));z-index:5}
+footer span{font-size:11px;color:#aaa;text-align:center}footer b{display:block;font-size:19px;margin-bottom:4px;color:var(--red)}
+.note{font-size:10px;color:#777;line-height:1.8;margin:18px 3px}
+</style>
+</head>
+<body>
+<header><div class="brand">FRAME<span>WAVE</span></div><div class="sub">پخش‌کننده آفلاین رسانه‌های شخصی</div></header>
+<main>
+<section class="welcome"><h1>رسانه‌های خودت، همیشه همراهت</h1><p>ویدیوها و آهنگ‌های داخل حافظه گوشی را انتخاب کن و بدون اینترنت پخش کن. فایل اصلی از حافظه حذف یا جابه‌جا نمی‌شود.</p></section>
+<div class="actions"><button class="primary" onclick="pick('video')">＋ افزودن ویدیو</button><button class="secondary" onclick="pick('audio')">＋ افزودن موزیک</button></div>
+<div class="tabs"><button id="allTab" class="tab active" onclick="setTab('all')">همه</button><button id="videoTab" class="tab" onclick="setTab('video')">ویدیوها</button><button id="audioTab" class="tab" onclick="setTab('audio')">موزیک</button></div>
+<input id="search" class="search" placeholder="جست‌وجو در فایل‌های انتخاب‌شده..." oninput="render()">
+<div id="player" class="player" hidden><div class="now" id="nowTitle">در حال پخش</div><div id="mediaSlot"></div></div>
+<div class="section-title" id="listTitle">کتابخانه من</div><div id="list"></div>
+<p class="note">این نسخه کاملاً آفلاین است. انتخاب فایل از طریق پنجره امن اندروید انجام می‌شود. فهرست فایل‌ها روی همین گوشی ذخیره می‌شود؛ فایل‌های انتخاب‌شده باید در حافظه یا فضای ابریِ در دسترس گوشی باقی بمانند.</p>
+</main>
+<footer><span><b>⌂</b>کتابخانه</span><span><b>▶</b>پخش آفلاین</span><span><b>♫</b>موزیک و ویدیو</span></footer>
+<script>
+const KEY='framewave_offline_media_v1';let items=[];let tab='all';
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
+function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+function pick(kind){if(window.Framewave&&Framewave.pick)Framewave.pick(kind);else alert('این قابلیت فقط داخل اپ اندروید فعال است.')}
+window.onNativeMediaPicked=function(files){(files||[]).forEach(f=>{if(!items.some(x=>x.uri===f.uri))items.unshift(f)});save();render()}
+function setTab(v){tab=v;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById(v==='all'?'allTab':v==='video'?'videoTab':'audioTab').classList.add('active');render()}
+function play(uri,kind,name){const box=document.getElementById('player'),slot=document.getElementById('mediaSlot');box.hidden=false;document.getElementById('nowTitle').textContent=name;slot.innerHTML='';const el=document.createElement(kind==='audio'?'audio':'video');el.src=uri;el.controls=true;el.autoplay=true;el.playsInline=true;slot.appendChild(el);box.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function removeItem(uri){items=items.filter(x=>x.uri!==uri);save();render()}
+function render(){const q=document.getElementById('search').value.toLowerCase();const shown=items.filter(x=>(tab==='all'||x.kind===tab)&&(x.name||'').toLowerCase().includes(q));const list=document.getElementById('list');document.getElementById('listTitle').textContent='کتابخانه من · '+shown.length+' فایل';list.innerHTML='';if(!shown.length){list.innerHTML='<div class="empty">هنوز فایلی انتخاب نکرده‌ای.<br>از دکمه‌های بالا ویدیو یا موزیک اضافه کن.</div>';return}shown.forEach(x=>{const row=document.createElement('div');row.className='item';const icon=x.kind==='audio'?'♫':'▶';const thumb=document.createElement('div');thumb.className='thumb';thumb.textContent=icon;const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=x.name||'فایل رسانه‌ای';const kind=document.createElement('div');kind.className='kind';kind.textContent=x.kind==='audio'?'فایل صوتی':'فایل ویدیویی';info.append(name,kind);const playBtn=document.createElement('button');playBtn.className='play';playBtn.textContent='پخش';playBtn.onclick=()=>play(x.uri,x.kind,x.name);const del=document.createElement('button');del.className='remove';del.textContent='حذف';del.onclick=()=>removeItem(x.uri);row.append(thumb,info,playBtn,del);list.appendChild(row)})}
+render();
+</script>
+</body></html>

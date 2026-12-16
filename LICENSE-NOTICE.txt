@@ -1,0 +1,1 @@
+This is an offline media-library adaptation scaffold for the uploaded Framewave project. It does not include the original getID3 library or third-party binaries.
